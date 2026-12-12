@@ -95,12 +95,19 @@ button:disabled{opacity:.4}
 }
 .phon{
  display:inline-flex;flex-direction:column;
- position:relative;align-items:center;
- font-size:.36em;line-height:1.05;
- margin-left:2px;min-width:1em;
+ position:relative;align-items:center;justify-content:center;
+ height:1em;margin-left:2px;
 }
-.tone{
- position:absolute;left:100%;top:35%;
+.phon > span{
+ font-size:.32em;line-height:1;
+}
+.phon > .tone{
+ position:absolute;left:90%;top:50%;
+ transform:translateY(-50%);
+ font-size:.27em;
+}
+.phon > .tone-light{
+ top:15%;
 }
 .story{
  font-size:clamp(24px,5vw,32px);
@@ -130,11 +137,12 @@ function zh(s){
  return [...s].map(c=>{
   let p=dict[c];
   if(!p)return c;
-  let t=p.match(/[ˊˇˋ]$/)?.[0]||'';
+  let light=p.startsWith('˙');
+  let t=light?'˙':p.match(/[ˊˇˋ]$/)?.[0]||'';
   return `<span class="han">${c}<span class="phon">${
-   [...p.replace(/[ˊˇˋ]/g,'')]
+   [...p.replace(/[˙ˊˇˋ]/g,'')]
    .map(x=>`<span>${x}</span>`).join('')
-  }${t?`<span class="tone">${t}</span>`:''}</span></span>`;
+  }${t?`<span class="tone${light?' tone-light':''}">${t}</span>`:''}</span></span>`;
  }).join('');
 }
 document.getElementById('title').innerHTML=
