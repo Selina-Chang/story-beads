@@ -1,0 +1,490 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6efdf">
+<title>寶貝故事串珠樂 V3.2</title>
+<style>
+*{box-sizing:border-box}
+body{
+ background:#f6efdf;color:#665039;
+ font-family:system-ui,sans-serif;
+ max-width:760px;margin:auto;padding:16px;
+}
+h1,h2{text-align:center}
+h1{font-size:28px}
+button{
+ font:inherit;color:inherit;border:0;
+ border-radius:15px;padding:14px;
+ cursor:pointer;touch-action:manipulation;
+ background:#e4ebd8;
+}
+button:disabled{opacity:.4}
+.panel{
+ background:#fffdf6;border-radius:20px;
+ padding:20px;margin:16px 0;
+ border:1px solid #e0d1b6;
+}
+.wood{
+ background:#b58b5f;color:white;
+ padding:15px;border-radius:15px;
+ text-align:center;
+ box-shadow:0 5px #987047;
+}
+.center{text-align:center}
+.row{
+ display:flex;gap:8px;
+ justify-content:center;align-items:center;
+}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;gap:12px;
+}
+.action{
+ background:#789773;color:white;
+ font-size:22px;font-weight:bold;
+}
+.level{
+ width:100%;text-align:left;
+ margin:7px 0;font-size:22px;
+}
+.bead{
+ display:inline-block;
+ width:100%;max-width:76px;
+ aspect-ratio:1;border-radius:50%;
+ background:
+ radial-gradient(circle at 50% 50%,
+ #0006 0 9%,transparent 11%),
+ radial-gradient(circle at 28% 20%,
+ #fff9,transparent 45%),var(--c);
+ box-shadow:inset -5px -7px 9px #0002,
+ 0 4px 5px #0002;
+}
+.slot{
+ flex:1;min-width:0;aspect-ratio:1;
+ border:2px dashed #c7b18d;
+ border-radius:12px;background:white;
+ padding:5px;display:grid;
+ place-items:center;
+}
+.tray{
+ background:#e4d1b2;
+ border-radius:18px;padding:12px;
+ margin-top:18px;
+}
+.tray button{
+ flex:1;min-width:0;
+ background:transparent;padding:3px;
+ touch-action:none;
+}
+.bar{
+ height:10px;background:#ded5c6;
+ border-radius:10px;overflow:hidden;
+}
+.bar i{
+ display:block;height:100%;
+ background:#82a27b;
+}
+.han{
+ display:inline-flex;align-items:center;
+ vertical-align:middle;
+ margin-right:.17em;white-space:nowrap;
+}
+.phon{
+ display:inline-flex;flex-direction:column;
+ position:relative;align-items:center;
+ font-size:.36em;line-height:1.05;
+ margin-left:2px;min-width:1em;
+}
+.tone{
+ position:absolute;left:100%;top:35%;
+}
+.story{
+ font-size:clamp(24px,5vw,32px);
+ line-height:2.1;
+}
+small{font-size:14px}
+</style>
+</head>
+<body>
+<h1 class="wood" id="title">寶貝故事串珠樂</h1>
+<div class="center"><small>V3.2</small></div>
+<main id="app">正在載入遊戲……</main>
+<script>
+const app=document.getElementById('app');
+const colors=['#e65049','#efc334','#428ed4','#65ae60'];
+const words=[
+ ['蘋果','香蕉','草莓','西瓜','葡萄','芒果','橘子','水梨','桃子','櫻桃'],
+ ['小兔子','小狗','大象','貓咪','小熊','長頸鹿','小猴子','小狐狸','熊貓','小松鼠'],
+ ['公車','火車','飛機','汽車','捷運','腳踏車','船','計程車','高鐵','摩托車'],
+ ['一','二','三','四','五','六','七','八','九','十']
+];
+const raw=`寶ㄅㄠˇ 貝ㄅㄟˋ 故ㄍㄨˋ 事ㄕˋ 串ㄔㄨㄢˋ 珠ㄓㄨ 樂ㄌㄜˋ 單ㄉㄢ 人ㄖㄣˊ 多ㄉㄨㄛ 競ㄐㄧㄥˋ 賽ㄙㄞˋ 遊ㄧㄡˊ 戲ㄒㄧˋ 選ㄒㄩㄢˇ 擇ㄗㄜˊ 頭ㄊㄡˊ 像ㄒㄧㄤˋ 認ㄖㄣˋ 識ㄕˋ 彩ㄘㄞˇ 色ㄙㄜˋ 水ㄕㄨㄟˇ 果ㄍㄨㄛˇ 動ㄉㄨㄥˋ 物ㄨˋ 交ㄐㄧㄠ 通ㄊㄨㄥ 工ㄍㄨㄥ 具ㄐㄩˋ 數ㄕㄨˋ 字ㄗˋ 記ㄐㄧˋ 住ㄓㄨˋ 每ㄇㄟˇ 種ㄓㄨㄥˇ 顏ㄧㄢˊ 代ㄉㄞˋ 表ㄅㄧㄠˇ 讀ㄉㄨˊ 完ㄨㄢˊ 題ㄊㄧˊ 目ㄇㄨˋ 依ㄧ 序ㄒㄩˋ 排ㄆㄞˊ 放ㄈㄤˋ 開ㄎㄞ 始ㄕˇ 小ㄒㄧㄠˇ 兔ㄊㄨˋ 子˙ㄗ 蘋ㄆㄧㄥˊ 香ㄒㄧㄤ 蕉ㄐㄧㄠ 草ㄘㄠˇ 莓ㄇㄟˊ 西ㄒㄧ 瓜ㄍㄨㄚ 葡ㄆㄨˊ 萄˙ㄊㄠ 芒ㄇㄤˊ 橘ㄐㄩˊ 梨ㄌㄧˊ 桃ㄊㄠˊ 櫻ㄧㄥ 狗ㄍㄡˇ 大ㄉㄚˋ 象ㄒㄧㄤˋ 貓ㄇㄠ 咪ㄇㄧ 熊ㄒㄩㄥˊ 長ㄔㄤˊ 頸ㄐㄧㄥˇ 鹿ㄌㄨˋ 猴ㄏㄡˊ 狐ㄏㄨˊ 狸˙ㄌㄧ 松ㄙㄨㄥ 鼠ㄕㄨˇ 公ㄍㄨㄥ 車ㄔㄜ 火ㄏㄨㄛˇ 飛ㄈㄟ 機ㄐㄧ 汽ㄑㄧˋ 捷ㄐㄧㄝˊ 運ㄩㄣˋ 腳ㄐㄧㄠˇ 踏ㄊㄚˋ 船ㄔㄨㄢˊ 計ㄐㄧˋ 程ㄔㄥˊ 高ㄍㄠ 鐵ㄊㄧㄝˇ 摩ㄇㄛˊ 托ㄊㄨㄛ 一ㄧ 二ㄦˋ 三ㄙㄢ 四ㄙˋ 五ㄨˇ 六ㄌㄧㄡˋ 七ㄑㄧ 八ㄅㄚ 九ㄐㄧㄡˇ 十ㄕˊ 桌ㄓㄨㄛ 上ㄕㄤˋ 有ㄧㄡˇ 家ㄐㄧㄚ 分ㄈㄣ 享ㄒㄧㄤˇ 想ㄒㄧㄤˇ 吃ㄔ 來ㄌㄞˊ 了˙ㄌㄜ 在ㄗㄞˋ 園ㄩㄢˊ 玩ㄨㄢˊ 到ㄉㄠˋ 搭ㄉㄚ 出ㄔㄨ 門ㄇㄣˊ 位ㄨㄟˋ 朋ㄆㄥˊ 友ㄧㄡˇ 等ㄉㄥˇ 今ㄐㄧㄣ 天ㄊㄧㄢ 早ㄗㄠˇ 得˙ㄉㄜ 很ㄏㄣˇ 心ㄒㄧㄣ 太ㄊㄞˋ 棒ㄅㄤˋ 答ㄉㄚˊ 對ㄉㄨㄟˋ 再ㄗㄞˋ 試ㄕˋ 次ㄘˋ 全ㄑㄩㄢˊ 部ㄅㄨˋ 成ㄔㄥˊ 關ㄍㄨㄢ 卡ㄎㄚˇ 新ㄒㄧㄣ 手ㄕㄡˇ 挑ㄊㄧㄠˇ 戰ㄓㄢˋ 聽ㄊㄧㄥ 可ㄎㄜˇ 以ㄧˇ 還ㄏㄞˊ 確ㄑㄩㄝˋ 繼ㄐㄧˋ 續ㄒㄩˋ 的˙ㄉㄜ 達ㄉㄚˊ 兩ㄌㄧㄤˇ 騎ㄑㄧˊ 下ㄒㄧㄚˋ 午ㄨˇ`;
+const dict=Object.fromEntries(
+ raw.split(/\s+/).map(s=>[s[0],s.slice(1)])
+);
+function zh(s){
+ return [...s].map(c=>{
+  let p=dict[c];
+  if(!p)return c;
+  let t=p.match(/[ˊˇˋ]$/)?.[0]||'';
+  return `<span class="han">${c}<span class="phon">${
+   [...p.replace(/[ˊˇˋ]/g,'')]
+   .map(x=>`<span>${x}</span>`).join('')
+  }${t?`<span class="tone">${t}</span>`:''}</span></span>`;
+ }).join('');
+}
+document.getElementById('title').innerHTML=
+ zh('寶貝故事串珠樂');
+
+const names=[
+ '串珠小寶貝','故事小新手',
+ '故事小達人','故事大挑戰','聽故事挑戰'
+];
+const icons=['🐣','🐰','🦊','🦁','🎧'];
+const avatars=['🐰','🐻','🦊','🐘','🐱','🐼','🐶','🦁'];
+let avatar='🐰',lv=1,round=[],pos=0;
+let slots=[],history=[],solved=false;
+let attempts=0,plays=0,busy=false,token=0;
+let memory={};
+
+function shuffle(a,r=Math.random){
+ a=[...a];
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(r()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+function random(seed){
+ return ()=>{
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  return seed/4294967296;
+ };
+}
+function makeBank(level){
+ let r=random(32000+level);
+ let out=[],seen=new Set();
+ let pick=a=>a[Math.floor(r()*a.length)];
+ while(out.length<200){
+  let a=shuffle([0,1,2,3],r);
+  if(level===4){
+   a=shuffle([...a,
+    Math.floor(r()*4),
+    Math.floor(r()*4)],r);
+  }
+  let w=a.map(c=>pick(words[c]));
+  let text=w.join('、');
+  if(level!==1){
+   let p=a.map((c,i)=>{
+    let x=w[i];
+    if(c===0)return pick([
+     `桌上有${x}`,`大家分享${x}`,
+     `大家想吃${x}`
+    ]);
+    if(c===1)return pick([
+     `${x}來了`,`${x}在公園玩`
+    ]);
+    if(c===2)return pick([
+     `${x}到了`,
+     `大家${['腳踏車','摩托車'].includes(x)?'騎':'搭'}${x}出門`
+    ]);
+    let n=x==='二'?'兩':x;
+    return `${n}位朋友在等`;
+   });
+   let sentences=[];
+   for(let i=0;i<p.length;i+=2)
+    sentences.push(p.slice(i,i+2).join('，')+'。');
+   text=sentences.join('');
+   if(level===3||level===5)
+    text='今天早上，'+text+'大家玩得很開心。';
+  }
+  if(seen.has(text))continue;
+  seen.add(text);
+  out.push({id:out.length,text,a});
+ }
+ return out;
+}
+const banks=[1,2,3,4,5].map(makeBank);
+const key=(l=lv)=>`story32:${avatar}:${l}`;
+function record(l=lv){
+ let k=key(l);
+ if(memory[k])return memory[k];
+ try{
+  memory[k]=JSON.parse(localStorage.getItem(k))
+   ||{cycle:1,done:[],pending:[],first:0};
+ }catch(e){
+  memory[k]={cycle:1,done:[],pending:[],first:0};
+ }
+ return memory[k];
+}
+function save(){
+ try{
+  localStorage.setItem(key(),JSON.stringify(record()));
+ }catch(e){}
+}
+function bead(c){
+ return `<span class="bead" style="--c:${colors[c]}"></span>`;
+}
+function stop(){
+ token++;busy=false;
+ if(window.speechSynthesis)speechSynthesis.cancel();
+}
+function home(){
+ stop();
+ app.innerHTML=`
+ <div class="panel center">
+ <div style="font-size:65px">🌱</div>
+ <button class="action" onclick="intro()">
+ ${zh('單人遊戲')}</button>
+ <br><br>
+ <button onclick="room()">
+ ${zh('多人競賽')} 🔒</button>
+ </div>
+ <h2>${zh('選擇頭像')}</h2>
+ <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+ ${avatars.map(a=>`
+ <button style="font-size:36px;background:${a===avatar?'#b8d2a9':'#fffdf6'}"
+ onclick="avatar='${a}';home()">${a}</button>`).join('')}
+ </div>`;
+}
+function room(){
+ stop();
+ app.innerHTML=`<div class="panel center">
+ <h2>🏡 多人競賽</h2>
+ <p>2～4 人連線房間尚未啟用。</p>
+ <button onclick="home()">⌂</button></div>`;
+}
+function intro(){
+ app.innerHTML=`
+ <h2>${zh('認識彩色串珠')}</h2>
+ <div class="grid">
+ ${['水果','動物','交通工具','數字'].map((s,i)=>`
+ <div class="panel center">
+ ${bead(i)}
+ <h2>${zh(s)}</h2>
+ <div style="font-size:28px">${['🍎🍌','🐰🐻','🚗🚂','1 2 3'][i]}</div>
+ </div>`).join('')}
+ </div>
+ <div class="center" style="font-size:21px;line-height:2">
+ ${zh('記住每種顏色代表的物品。')}<br>
+ ${zh('讀完題目，依序排放串珠。')}
+ </div><br>
+ <div class="center">
+ <button class="action" onclick="menu()">
+ ${zh('開始遊戲')} ▶</button></div>`;
+}
+function menu(){
+ stop();
+ app.innerHTML=`
+ <div class="row">
+ <button onclick="home()">⌂</button>
+ <span style="font-size:40px">${avatar}</span>
+ </div>
+ <h2>${zh('選擇遊戲關卡')}</h2>
+ ${names.map((n,i)=>{
+ let r=record(i+1);
+ return `<button class="level" onclick="start(${i+1})">
+ ${icons[i]} LV${i+1} ${zh(n)}
+ <div class="bar"><i style="width:${r.done.length/2}%"></i></div>
+ <small>第 ${r.cycle} 輪　${r.done.length}/200 題</small>
+ </button>`;
+ }).join('')}`;
+}
+function start(l){
+ lv=l;
+ let r=record();
+ if(r.done.length===200){
+  r.cycle++;r.done=[];r.pending=[];
+ }
+ if(!r.pending||!r.pending.length){
+  let done=new Set(r.done);
+  r.pending=shuffle(banks[lv-1]
+   .filter(q=>!done.has(q.id)))
+   .slice(0,10).map(q=>q.id);
+  r.first=0;
+ }
+ round=r.pending.map(id=>banks[lv-1][id]);
+ pos=round.findIndex(q=>!r.done.includes(q.id));
+ if(pos<0){
+  r.pending=[];save();start(l);return;
+ }
+ save();load();
+}
+function load(){
+ stop();
+ slots=Array(round[pos].a.length).fill(null);
+ history=[];solved=false;attempts=0;plays=0;
+ draw();
+}
+function put(c,i=slots.indexOf(null)){
+ if(solved||i<0)return;
+ history.push([...slots]);
+ slots[i]=c;draw();
+}
+function removeSlot(i){
+ if(solved||slots[i]===null)return;
+ history.push([...slots]);
+ slots[i]=null;draw();
+}
+function undo(){
+ if(!solved&&history.length){
+  slots=history.pop();draw();
+ }
+}
+function reset(){
+ if(solved)return;
+ history.push([...slots]);
+ slots.fill(null);draw();
+}
+function draw(msg=''){
+ let r=record();
+ app.innerHTML=`
+ <div class="row">
+ <button onclick="menu()">⌂</button>
+ <span style="font-size:34px">${avatar}</span>
+ <b>LV${lv}</b>
+ <b>${pos+1}/${round.length}</b>
+ </div>
+ <div class="center" style="color:#b28b38;font-size:24px;margin:12px">
+ ${'★'.repeat(pos+(solved?1:0))}
+ ${'☆'.repeat(round.length-pos-(solved?1:0))}
+ </div>
+ <div class="bar"><i style="width:${r.done.length/2}%"></i></div>
+ <div class="center"><small>第 ${r.cycle} 輪　已完成 ${r.done.length}/200 題</small></div>
+ ${lv===5?`
+ <div class="panel center">
+ <h2>${zh('聽故事')}</h2>
+ <button onclick="speak()" style="font-size:50px;border-radius:50%"
+ ${busy||plays>=3||solved?'disabled':''}>🔊</button>
+ <p>${'●'.repeat(3-plays)}${'○'.repeat(plays)}</p>
+ ${zh('還可以聽')} ${3-plays} ${zh('次')}
+ </div>`:
+ `<div class="panel story">${zh(round[pos].text)}</div>`}
+ <div class="row">
+ ${slots.map((c,i)=>`
+ <button class="slot" data-slot="${i}" onclick="removeSlot(${i})">
+ ${c===null?'':bead(c)}</button>`).join('')}
+ </div>
+ <div class="center" style="min-height:45px;font-size:24px;padding:8px">
+ ${msg}</div>
+ <div class="row tray">
+ ${colors.map((c,i)=>`
+ <button data-color="${i}" ${solved?'disabled':''}>
+ ${bead(i)}</button>`).join('')}
+ </div>
+ <br>
+ <div class="row">
+ <button onclick="undo()" ${solved?'disabled':''}>↶</button>
+ <button class="action" onclick="check()"
+ ${!solved&&(slots.includes(null)||(lv===5&&(plays===0||busy)))?'disabled':''}>
+ ${solved?'▶':zh('確認')+' ✓'}
+ </button>
+ <button onclick="reset()" ${solved?'disabled':''}>⟳</button>
+ </div>`;
+ document.querySelectorAll('[data-color]').forEach(b=>{
+  let c=Number(b.dataset.color),p=null,ghost=null;
+  b.onpointerdown=e=>{
+   if(solved)return;
+   p=[e.clientX,e.clientY];
+   b.setPointerCapture(e.pointerId);
+  };
+  b.onpointermove=e=>{
+   if(!p)return;
+   if(!ghost&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>8){
+    ghost=document.createElement('div');
+    ghost.innerHTML=bead(c);
+    ghost.style.cssText='position:fixed;width:65px;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)';
+    document.body.appendChild(ghost);
+   }
+   if(ghost){
+    ghost.style.left=e.clientX+'px';
+    ghost.style.top=e.clientY+'px';
+   }
+  };
+  b.onpointerup=e=>{
+   if(!p)return;
+   p=null;
+   if(ghost){
+    ghost.remove();ghost=null;
+    let target=[...document.querySelectorAll('[data-slot]')].find(el=>{
+     let a=el.getBoundingClientRect();
+     return e.clientX>=a.left&&e.clientX<=a.right&&e.clientY>=a.top&&e.clientY<=a.bottom;
+    });
+    if(target)put(c,Number(target.dataset.slot));
+   }else put(c);
+  };
+  b.onpointercancel=()=>{
+   p=null;if(ghost)ghost.remove();ghost=null;
+  };
+  b.onclick=e=>{if(e.detail===0)put(c)};
+ });
+}
+function check(){
+ if(solved){
+  if(pos+1>=round.length){finish();return;}
+  pos++;load();return;
+ }
+ if(slots.includes(null))return;
+ if(lv===5&&(busy||plays===0))return;
+ attempts++;
+ if(slots.every((c,i)=>c===round[pos].a[i])){
+  solved=true;
+  let r=record();
+  if(attempts===1)r.first=(r.first||0)+1;
+  if(!r.done.includes(round[pos].id))
+   r.done.push(round[pos].id);
+  save();
+  draw('🌟 '+zh('答對了！太棒了！'));
+ }else draw(zh('再試一次！'));
+}
+function speak(){
+ if(busy||plays>=3||solved)return;
+ if(!window.speechSynthesis){
+  draw('此瀏覽器不支援語音');return;
+ }
+ let t=++token,started=false;
+ let u=new SpeechSynthesisUtterance(round[pos].text);
+ u.lang='zh-TW';u.rate=.78;
+ busy=true;draw();
+ u.onstart=()=>{
+  if(t!==token)return;
+  started=true;plays++;draw();
+ };
+ u.onend=()=>{
+  if(t!==token)return;
+  busy=false;draw();
+ };
+ u.onerror=()=>{
+  if(t!==token)return;
+  if(started)plays=Math.max(0,plays-1);
+  busy=false;draw('語音播放失敗，請再試。');
+ };
+ try{speechSynthesis.speak(u)}
+ catch(e){busy=false;draw('語音播放失敗。')}
+}
+function finish(){
+ stop();
+ let r=record(),first=r.first||0;
+ r.pending=[];save();
+ app.innerHTML=`<div class="panel center">
+ <div style="font-size:80px">🏆</div>
+ <h2>${zh('全部完成！太棒了！')}</h2>
+ <div style="color:#b28b38;font-size:28px">
+ ${'★'.repeat(round.length)}</div>
+ <p>首次答對：${first}/${round.length}</p>
+ <div class="bar"><i style="width:${r.done.length/2}%"></i></div>
+ <p>已完成 ${r.done.length}/200 題</p>
+ ${r.done.length===200?'<p>🎉 完成整輪題庫！下一場重新洗牌。</p>':''}
+ <button class="action" onclick="start(lv)">
+ ${zh('繼續遊戲')} ▶</button>
+ <button onclick="menu()">⌂</button>
+ </div>`;
+}
+home();
+</script>
+</body>
+</html>
